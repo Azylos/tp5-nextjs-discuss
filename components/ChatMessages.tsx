@@ -10,23 +10,18 @@ export default function ChatMessages() {
   const { data: session } = authClient.useSession();
 
   useEffect(() => {
-    async function fetchMessages() {
-      const request = await fetch("/api/messages");
-      if (!request.ok) {
-        console.log(request.status);
-        return;
-      }
-      const data = await request.json();
-      setMessages(data);
-    }
-    fetchMessages();
+    const es = new EventSource("/api/messages/stream");
+    es.onmessage = (e) => setMessages(JSON.parse(e.data));
+    return () => es.close();
   }, []);
 
   if (messages.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center text-muted">
-        <p className="text-base">Aucun message pour l'instant.</p>
-        <p className="text-sm text-subtle mt-1">Sois le premier à écrire quelque chose.</p>
+        <p className="text-base">Aucun message pour l&apos;instant.</p>
+        <p className="text-sm text-subtle mt-1">
+          Sois le premier à écrire quelque chose.
+        </p>
       </div>
     );
   }
